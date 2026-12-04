@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.mydatasiswa.R
 import com.example.mydatasiswa.modeldata.DataSiswa
 import com.example.mydatasiswa.route.DestinasiHome
@@ -44,10 +47,15 @@ import androidx.compose.foundation.lazy.items
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
+    navigateToItemUpdate: (Int) -> Unit,
+
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel (factory = PenyediaViewModel .Factory)
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.loadSiswa()
+    }
     Scaffold (
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -72,6 +80,7 @@ fun HomeScreen(
     ) { innerPadding ->
         HomeBody(
             statusUiSiswa = viewModel.listSiswa,
+            onSiswaClick = navigateToItemUpdate,
             retryAction = viewModel::loadSiswa,
             modifier = modifier
                 .padding(innerPadding)
@@ -82,6 +91,7 @@ fun HomeScreen(
 @Composable
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
+    onSiswaClick: (Int) -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ){
@@ -91,7 +101,15 @@ fun HomeBody(
     ){
         when(statusUiSiswa){
             is StatusUiSiswa.Loading -> LoadingScreen()
-            is StatusUiSiswa.Success -> DaftarSiswa(itemSiswa = statusUiSiswa.siswa)
+            is StatusUiSiswa.Success -> {
+                if (statusUiSiswa.siswa.isNotEmpty()) {
+                    DaftarSiswa(
+                        itemSiswa = statusUiSiswa.siswa,
+                        onSiswaClick = { onSiswaClick(it.id) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
             is StatusUiSiswa.Error -> ErrorScreen(
                 retryAction,
                 modifier = modifier.fillMaxSize()
@@ -124,13 +142,15 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun DaftarSiswa(
     itemSiswa : List<DataSiswa>,
-    modifier: Modifier=Modifier
+    onSiswaClick: (DataSiswa) -> Unit,
+    modifier: Modifier = Modifier
 ){
-    LazyColumn (modifier = modifier){
+    LazyColumn(modifier = modifier){
         items(items = itemSiswa, key = {it.id}){
                 person ->
             ItemSiswa(
                 siswa = person,
+                onSiswaClick = { onSiswaClick(person) },
                 modifier = Modifier
                     .padding(dimensionResource(id = R.dimen.padding_small))
             )
@@ -141,10 +161,11 @@ fun DaftarSiswa(
 @Composable
 fun ItemSiswa(
     siswa: DataSiswa,
+    onSiswaClick: (DataSiswa) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card (
-        modifier = modifier,
+        modifier = modifier.clickable { onSiswaClick(siswa) },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(

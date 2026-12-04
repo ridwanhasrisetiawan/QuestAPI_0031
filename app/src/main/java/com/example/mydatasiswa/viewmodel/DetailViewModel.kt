@@ -28,4 +28,25 @@ class DetailViewModel(
         getSatuSiswa()
     }
 
+    fun getSatuSiswa() {
+        viewModelScope.launch {
+            statusUIDetail= StatusUIDetail.Loading
+            statusUIDetail = try {
+                StatusUIDetail.Success(satuSiswa = repositoryDataSiswa.getSatuSiswa(idSiswa))
+            }
+            catch (e: IOException) {
+                println("Gagal memuat detail siswa: ${e.message}")
+                StatusUIDetail.Error
+            }
+            catch (e: HttpException) {
+                println("Server error detail siswa: ${e.code()}")
+                StatusUIDetail.Error
+            }
+            catch (e: Exception) {
+                println("Gagal memuat detail siswa: ${e.message}")
+                StatusUIDetail.Error
+            }
+        }
+    }
+
 

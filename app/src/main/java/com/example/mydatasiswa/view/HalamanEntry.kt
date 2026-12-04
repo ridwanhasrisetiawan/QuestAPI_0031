@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mydatasiswa.R
 import com.example.mydatasiswa.route.DestinasiEntry
+import com.example.mydatasiswa.route.DestinasiEdit
 import com.example.mydatasiswa.viewmodel.DetailSiswa
 import com.example.mydatasiswa.viewmodel.EntryViewModel
 import com.example.mydatasiswa.viewmodel.PenyediaViewModel
@@ -37,7 +38,8 @@ import kotlinx.coroutines.launch
 fun EntrySiswaScreen(
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EntryViewModel = viewModel (factory = PenyediaViewModel .Factory)
+    viewModel: EntryViewModel = viewModel (factory = PenyediaViewModel .Factory),
+    siswaId: Int? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -45,7 +47,7 @@ fun EntrySiswaScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SiswaTopAppBar(
-                title = stringResource(DestinasiEntry.titleRes),
+                title = stringResource(if (siswaId == null) DestinasiEntry.titleRes else DestinasiEdit.titleRes),
                 canNavigateBack = true,
                 navigateUp = navigateBack,
                 scrollBehavior = scrollBehavior
@@ -61,6 +63,7 @@ fun EntrySiswaScreen(
                     navigateBack()
                 }
             },
+            submitLabel = stringResource(if (siswaId == null) R.string.btn_submit else R.string.update),
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
@@ -74,6 +77,7 @@ fun EntrySiswaBody(
     uiStateSiswa: UIStateSiswa,
     onSiswaValueChange: (DetailSiswa) -> Unit,
     onSaveClick: () -> Unit,
+    submitLabel: String,
     modifier: Modifier = Modifier
 ) {
     Column (
@@ -91,7 +95,7 @@ fun EntrySiswaBody(
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.btn_submit))
+            Text(submitLabel)
         }
     }
 }

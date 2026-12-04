@@ -49,4 +49,19 @@ class DetailViewModel(
         }
     }
 
-
+    suspend fun hapusSiswa(): Boolean {
+        return try {
+            val resp = repositoryDataSiswa.hapusSatuSiswa(idSiswa)
+            if (resp.isSuccessful) {
+                println("Sukses Hapus Data")
+                true
+            } else {
+                println("Gagal Hapus Data : ${resp.errorBody()?.string()}")
+                false
+            }
+        } catch (e: Exception) {
+            println("Gagal konek ke server: ${e.message}")
+            false
+        }
+    }
+}
